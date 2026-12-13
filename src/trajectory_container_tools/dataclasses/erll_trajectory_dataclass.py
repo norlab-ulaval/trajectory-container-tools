@@ -56,8 +56,14 @@ class TestMotionTrajectoryDataclass(TestTrajectoryDataclass):
     :type pose: np.ndarray
     :ivar pose_gt: The ground truth pose data represented as a numpy array.
     :type pose_gt: np.ndarray
+    :ivar orientation_gt: The ground truth orientation data represented as a numpy array. Defaults to None.
+    :type orientation_gt: Optional[np.ndarray]
+    :ivar target_world_pose: The world pose the test-time rollout is scored against, selected from
+        `pose` or `pose_gt` by the test-time trajectory configuration. Defaults to None.
+    :type target_world_pose: Optional[np.ndarray]
     """
 
     pose: np.ndarray
     pose_gt: np.ndarray
     orientation_gt: Optional[np.ndarray] = None
+    target_world_pose: Optional[np.ndarray] = None
