@@ -1,4 +1,5 @@
 # coding=utf-8
+import warnings
 from dataclasses import dataclass
 from typing import Optional
 
@@ -37,12 +38,12 @@ class TestTrajectoryDataclass(BaseTrajectoryFeature):
 @dataclass()
 class TestMotionTrajectoryDataclass(TestTrajectoryDataclass):
     """
-    Handles motion trajectory data, including both estimated and ground truth poses.
+    Handles motion trajectory data, including both observed and ground truth poses.
 
     This class is a data structure for managing trajectory information that includes
-    estimated pose data and corresponding ground truth pose data. The purpose of
-    this class is to store and organize pose-related data for use in motion trajectory
-    analysis and comparison.
+    the pose consistent with the observations and the corresponding ground truth pose
+    data. The purpose of this class is to store and organize pose-related data for use
+    in motion trajectory analysis and comparison.
 
     :ivar observations: The sequence of observations in the trajectory.
     :type observations: numpy.ndarray
@@ -52,18 +53,38 @@ class TestMotionTrajectoryDataclass(TestTrajectoryDataclass):
     :type timestamps: numpy.ndarray
     :ivar velocity_frame: The frame of reference for velocity measurements. Defaults to None.
     :type velocity_frame: Optional[str]
-    :ivar pose: The estimated pose data represented as a numpy array.
-    :type pose: np.ndarray
+    :ivar pose_observed: The pose consistent with the observations (e.g., the noisy path, or the
+        path integrated from the observations), represented as a numpy array.
+    :type pose_observed: np.ndarray
     :ivar pose_gt: The ground truth pose data represented as a numpy array.
     :type pose_gt: np.ndarray
     :ivar orientation_gt: The ground truth orientation data represented as a numpy array. Defaults to None.
     :type orientation_gt: Optional[np.ndarray]
-    :ivar target_world_pose: The world pose the test-time rollout is scored against, selected from
-        `pose` or `pose_gt` by the test-time trajectory configuration. Defaults to None.
-    :type target_world_pose: Optional[np.ndarray]
+    :ivar orientation_observed: The orientation consistent with the observations, i.e. the
+        counterpart of `pose_observed`. Same convention as `orientation_gt` (e.g., a body->world
+        rotation); `velocity_frame` does not apply to the orientation fields. Defaults to None.
+    :type orientation_observed: Optional[np.ndarray]
+    :ivar target_pose: The name of the pose field the test-time rollout is scored against, one of
+        `TARGET_POSE_FIELDS`. Defaults to 'pose_observed'.
+    :type target_pose: str
     """
 
-    pose: np.ndarray
+    pose_observed: np.ndarray
     pose_gt: np.ndarray
     orientation_gt: Optional[np.ndarray] = None
-    target_world_pose: Optional[np.ndarray] = None
+    orientation_observed: Optional[np.ndarray] = None
+    target_pose: str = "pose_observed"
+
+    @property
+    def pose(self) -> np.ndarray:
+        """Deprecated read-only alias of `pose_observed`."""
+        warnings.warn(
+            "`TestMotionTrajectoryDataclass.pose` is deprecated, use `pose_observed` instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.pose_observed
+
+
+#: Pose fields of `TestMotionTrajectoryDataclass` that `target_pose` can name.
+TARGET_POSE_FIELDS = ("pose_observed", "pose_gt")
