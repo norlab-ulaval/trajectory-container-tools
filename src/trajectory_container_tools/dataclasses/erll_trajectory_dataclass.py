@@ -53,38 +53,40 @@ class TestMotionTrajectoryDataclass(TestTrajectoryDataclass):
     :type timestamps: numpy.ndarray
     :ivar velocity_frame: The frame of reference for velocity measurements. Defaults to None.
     :type velocity_frame: Optional[str]
-    :ivar pose_observed: The pose consistent with the observations (e.g., the noisy path, or the
-        path integrated from the observations), represented as a numpy array.
-    :type pose_observed: np.ndarray
-    :ivar pose_gt: The ground truth pose data represented as a numpy array.
-    :type pose_gt: np.ndarray
+    :ivar pose_ego: The pose consistent with the observations (e.g., the noisy path, or the
+        path integrated from the observations), represented as a numpy array. None when the
+        dataset does not provide it.
+    :type pose_ego: Optional[np.ndarray]
+    :ivar pose_gt: The ground truth pose data represented as a numpy array. None when the
+        dataset does not provide it.
+    :type pose_gt: Optional[np.ndarray]
     :ivar orientation_gt: The ground truth orientation data represented as a numpy array. Defaults to None.
     :type orientation_gt: Optional[np.ndarray]
-    :ivar orientation_observed: The orientation consistent with the observations, i.e. the
-        counterpart of `pose_observed`. Same convention as `orientation_gt` (e.g., a body->world
+    :ivar orientation_ego: The orientation consistent with the observations, i.e. the
+        counterpart of `pose_ego`. Same convention as `orientation_gt` (e.g., a body->world
         rotation); `velocity_frame` does not apply to the orientation fields. Defaults to None.
-    :type orientation_observed: Optional[np.ndarray]
+    :type orientation_ego: Optional[np.ndarray]
     :ivar target_pose: The name of the pose field the test-time rollout is scored against, one of
-        `TARGET_POSE_FIELDS`. Defaults to 'pose_observed'.
+        `TARGET_POSE_FIELDS`. Defaults to 'pose_gt'.
     :type target_pose: str
     """
 
-    pose_observed: np.ndarray
-    pose_gt: np.ndarray
+    pose_ego: Optional[np.ndarray]
+    pose_gt: Optional[np.ndarray]
     orientation_gt: Optional[np.ndarray] = None
-    orientation_observed: Optional[np.ndarray] = None
-    target_pose: str = "pose_observed"
+    orientation_ego: Optional[np.ndarray] = None
+    target_pose: str = "pose_gt"
 
     @property
     def pose(self) -> np.ndarray:
-        """Deprecated read-only alias of `pose_observed`."""
+        """Deprecated read-only alias of `pose_ego`."""
         warnings.warn(
-            "`TestMotionTrajectoryDataclass.pose` is deprecated, use `pose_observed` instead.",
+            "`TestMotionTrajectoryDataclass.pose` is deprecated, use `pose_ego` instead.",
             DeprecationWarning,
             stacklevel=2,
         )
-        return self.pose_observed
+        return self.pose_ego
 
 
 #: Pose fields of `TestMotionTrajectoryDataclass` that `target_pose` can name.
-TARGET_POSE_FIELDS = ("pose_observed", "pose_gt")
+TARGET_POSE_FIELDS = ("pose_ego", "pose_gt")
