@@ -55,7 +55,7 @@ class TestMotionTrajectoryDataclassObservedAndTargetPose:
     def test_defaults(self, setup_mock_trajectory_data):
         trj, _, _ = self._make(setup_mock_trajectory_data)
 
-        assert trj.target_pose == "pose_ego"
+        assert trj.target_pose == "pose_gt"
         assert trj.target_pose in TARGET_POSE_FIELDS
         assert trj.orientation_gt is None
         assert trj.orientation_ego is None
