@@ -54,6 +54,7 @@ class Timestamps(ABC):
 
     _stamps: np.ndarray
     _delta_stamps: np.ndarray
+    _forward_delta_stamps: np.ndarray
     _offending_indexs: list[int] = []
     _trajectory_len: int
     _iter_index: int = 0
@@ -92,6 +93,7 @@ class Timestamps(ABC):
         )
         self._stamps = np.array(stamps, dtype=self._DTYPE)
         self._delta_stamps = compute_delta_timestamp(self._stamps)
+        self._forward_delta_stamps = compute_forward_delta_timestamp(self._stamps)
         self._single_source = single_source
 
     @property
@@ -101,6 +103,10 @@ class Timestamps(ABC):
     @property
     def delta_stamps(self) -> np.ndarray:
         return self._delta_stamps
+
+    @property
+    def forward_delta_stamps(self) -> np.ndarray:
+        return self._forward_delta_stamps
 
     def get_offending_stamps_index(self) -> list[int]:
         # (NICE TO HAVE) ToDo: add stability unit-test (ref task TCT-66)
@@ -129,7 +135,7 @@ class Timestamps(ABC):
 
     def __getitem__(self, index):
         timestamps_at_t = deepcopy(self)
-        for each_name in ["_stamps", "_delta_stamps"]:
+        for each_name in ["_stamps", "_delta_stamps", "_forward_delta_stamps"]:
             data_property = self.__getattribute__(each_name)
             data_value = data_property[index]
             timestamps_at_t.__setattr__(each_name, data_value)
@@ -143,7 +149,7 @@ class Timestamps(ABC):
         :return: A new empty instance of Timestamps.
         """
         timestamps_empty = deepcopy(self)
-        for each_name in ["_stamps", "_delta_stamps"]:
+        for each_name in ["_stamps", "_delta_stamps", "_forward_delta_stamps"]:
             timestamps_empty.__setattr__(each_name, np.array([], dtype=self._DTYPE))
 
         return timestamps_empty
@@ -319,7 +325,7 @@ class Timestamps(ABC):
         out_sp = " " * 0
         in_sp = " " * 3
         repr_str = f"\n{self.__class__.__name__}(\n"
-        for k in ["stamps", "delta_stamps"]:
+        for k in ["stamps", "delta_stamps", "forward_delta_stamps"]:
             repr_str += f"{out_sp}{in_sp}{k}: "
             v = self.__getattribute__(k)
             if k == "delta_stamps" and v.size > 1:
@@ -701,6 +707,26 @@ def compute_delta_timestamp(
     else:
         delta_time = np.ediff1d(time_space)
     return delta_time
+
+
+def compute_forward_delta_timestamp(time_space: np.ndarray) -> np.ndarray:
+    """Compute the next-interval duration for each timestamp.
+
+    The value at index ``k`` is ``time_space[k + 1] - time_space[k]``. Since
+    there is no interval after the final timestamp, the final value repeats the
+    preceding interval. A one-element input returns zero; an empty input returns
+    an empty array of the input dtype.
+    """
+    assert time_space.ndim == 1
+    if time_space.size == 0:
+        return np.array([], dtype=time_space.dtype)
+    if time_space.size == 1:
+        return np.zeros_like(time_space)
+
+    forward_delta_time = np.empty_like(time_space)
+    forward_delta_time[:-1] = time_space[1:] - time_space[:-1]
+    forward_delta_time[-1] = forward_delta_time[-2]
+    return forward_delta_time
 
 
 def _check_precondition_nanoseconds_are_integers(
