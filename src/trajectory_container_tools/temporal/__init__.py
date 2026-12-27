@@ -20,6 +20,7 @@ from .timestamps import (
     create_timestamps,
     validate_timestamps_ordering,
     compute_delta_timestamp,
+    compute_forward_delta_timestamp,
     to_seconds,
     to_seconds_nanoseconds,
 )
@@ -36,6 +37,7 @@ __all__ = [
     "create_timestamps",
     "validate_timestamps_ordering",
     "compute_delta_timestamp",
+    "compute_forward_delta_timestamp",
     "to_seconds_nanoseconds",
     "to_seconds",
     "validate_timestep_indices",

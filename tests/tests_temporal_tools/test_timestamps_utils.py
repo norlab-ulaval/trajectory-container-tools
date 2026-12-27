@@ -7,6 +7,7 @@ from trajectory_container_tools.temporal import (
     Timestamps,
     TimestampsInt,
     compute_delta_timestamp,
+    compute_forward_delta_timestamp,
     to_seconds,
     to_seconds_nanoseconds,
     validate_timestamps_ordering,
@@ -100,3 +101,19 @@ class TestComputeDeltaTimestamp:
         t_dt_space[0] = 0  # Delta array first element should be 0
         delta_time = compute_delta_timestamp(t_time_space)
         assert np.array_equal(delta_time, t_dt_space)
+
+
+@pytest.mark.parametrize(
+    "time_space, expected",
+    [
+        (np.array([10, 20, 45], dtype=np.int64), np.array([10, 25, 25], dtype=np.int64)),
+        (np.array([0.0, 0.1, 0.35]), np.array([0.1, 0.25, 0.25])),
+        (np.array([7], dtype=np.int64), np.array([0], dtype=np.int64)),
+        (np.array([0.7]), np.array([0.0])),
+        (np.array([], dtype=np.int64), np.array([], dtype=np.int64)),
+    ],
+)
+def test_compute_forward_delta_timestamp(time_space, expected):
+    actual = compute_forward_delta_timestamp(time_space)
+    assert actual.dtype == expected.dtype
+    np.testing.assert_allclose(actual, expected)

@@ -41,10 +41,18 @@ stamps = Timestamps(stamps=np.array([1000, 2000, 3000, 4000, 5000]))
 
 # Access basic properties
 print(stamps.stamps)        # Array of timestamps
-print(stamps.delta_stamps)  # Array of time differences between consecutive stamps
+print(stamps.delta_stamps)  # Previous interval: t[k] - t[k-1], with zero at k=0
+print(stamps.forward_delta_stamps)  # Next interval: t[k+1] - t[k], repeated at the last row
 print(stamps.shape)         # Shape of the timestamp array
 print(len(stamps))          # Number of timestamps
 ```
+
+`delta_stamps` remains the interval-ending convention used by timestamp-frequency and integration
+utilities. `forward_delta_stamps` is for row-aligned transitions such as an action paired with the
+observation at the same row: its value at `k` is the duration to row `k+1`. The final value repeats
+the preceding interval because there is no following stamp; single-stamp inputs return zero. Slicing
+preserves the original forward interval at each selected row, including the interval to the stamp
+immediately after the slice.
 
 ### Boundary Methods
 

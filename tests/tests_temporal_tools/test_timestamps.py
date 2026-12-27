@@ -55,6 +55,13 @@ class TestTimestampsIntCore:
 
         assert ts.delta_stamps.size == mock_ts_array.size
 
+    def test_forward_delta_stamps_property(self):
+        stamps = np.array([10, 20, 45], dtype=np.int64)
+        ts = TimestampsInt(stamps=stamps)
+
+        np.testing.assert_array_equal(ts.delta_stamps, [0, 10, 25])
+        np.testing.assert_array_equal(ts.forward_delta_stamps, [10, 25, 25])
+
     def test_stamps_shape(self, setup_mock_timestamps):
         mock_ts_array = setup_mock_timestamps
         ts = TimestampsInt(stamps=mock_ts_array)
@@ -158,6 +165,7 @@ class TestTimestampsIntCore:
 
         assert np.array_equal(ts_empty.stamps, np.array([], dtype=np.int64))
         assert np.array_equal(ts_empty.delta_stamps, np.array([], dtype=np.int64))
+        assert np.array_equal(ts_empty.forward_delta_stamps, np.array([], dtype=np.int64))
         assert len(ts_empty) == 0
 
 
@@ -173,6 +181,13 @@ class TestTimestampsIterableMethods:
 
         # Case slicing
         assert np.allclose(ts[0:2].stamps, mock_ts_array[0:2])
+
+    def test_slice_keeps_forward_delta_to_stamp_after_slice(self):
+        stamps = np.array([0.0, 0.1, 0.3, 0.6])
+        ts = TimestampsFloat(stamps=stamps)
+
+        np.testing.assert_array_equal(ts[1:3].stamps, stamps[1:3])
+        np.testing.assert_allclose(ts[1:3].forward_delta_stamps, [0.2, 0.3])
 
     def test_iterator(self, setup_mock_timestamps):
         mock_ts_array = setup_mock_timestamps
