@@ -32,7 +32,8 @@ data/shared_data/*
 
 # ....Jetbrains AI.................................................................................
 /.junie/ai_ignored/scratch.md
-/.junie/ai_artifact/
+/.junie/ai_artifact/*
+!/.junie/ai_artifact/reports/
 
 # ====Common=======================================================================================
 
